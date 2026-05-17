@@ -1,0 +1,875 @@
+<!-- =========================================
+NEXUS IA ULTIMATE v14.1
+RECURSOS ADICIONADOS:
+✔ Reconhecimento de Horário, Dia, Mês e Ano
+✔ Resposta inteligente para "que horas são" e "data atual"
+✔ Mantido o Save automático e Histórico (localStorage)
+✔ Novo Chat, Exportar e Importar ativos
+✔ Copiar textos, Copiar imagens e Downloads ativos
+✔ Tema Cyber Neon original
+========================================= -->
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NEXUS IA Ultimate v14.1</title>
+
+<style>
+:root{
+    --bg:#06040d;
+    --card:rgba(20,16,38,0.72);
+    --cyan:#00f0ff;
+    --pink:#ff007f;
+    --text:#f1f1f1;
+    --border:rgba(255,255,255,0.08);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#05030a,#0e0a1f);
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    width:100%;
+    max-width:1400px;
+}
+
+.card{
+    background:var(--card);
+    backdrop-filter:blur(12px);
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:20px;
+    box-shadow:0 10px 35px rgba(0,0,0,0.5);
+}
+
+.calculator{
+    width:320px;
+}
+
+.chat-box{
+    flex:1;
+    min-width:400px;
+}
+
+.side-panel{
+    width:320px;
+    max-height:760px;
+    overflow-y:auto;
+}
+
+h2{
+    text-align:center;
+    margin-bottom:18px;
+    color:var(--cyan);
+    letter-spacing:2px;
+}
+
+#display{
+    width:100%;
+    height:65px;
+    border:none;
+    border-radius:14px;
+    background:#0b0819;
+    color:var(--cyan);
+    font-size:2rem;
+    padding:15px;
+    text-align:right;
+    margin-bottom:15px;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+}
+
+button{
+    border:none;
+    border-radius:12px;
+    padding:15px;
+    cursor:pointer;
+    background:#241d48;
+    color:white;
+    transition:.2s;
+    font-weight:bold;
+}
+
+button:hover{
+    transform:translateY(-2px);
+}
+
+.operator{
+    background:#ff007f33;
+    color:var(--pink);
+}
+
+.equal{
+    background:var(--cyan);
+    color:#000;
+    grid-column:span 2;
+}
+
+#chatMessages{
+    background:#0b0819;
+    border-radius:18px;
+    height:520px;
+    overflow-y:auto;
+    padding:15px;
+    border:1px solid var(--border);
+}
+
+.message{
+    margin-bottom:15px;
+    padding:15px;
+    border-radius:16px;
+    line-height:1.6;
+    animation:fade .3s ease;
+}
+
+.user{
+    background:#32276088;
+    border-left:4px solid var(--pink);
+}
+
+.bot{
+    background:#16112b;
+    border-left:4px solid var(--cyan);
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.chat-input{
+    display:flex;
+    gap:10px;
+    margin-top:15px;
+}
+
+.chat-input input{
+    flex:1;
+    border:none;
+    border-radius:14px;
+    background:#0b0819;
+    color:white;
+    padding:15px;
+    outline:none;
+}
+
+.chat-input button{
+    background:var(--cyan);
+    color:black;
+}
+
+.copy-btn,
+.action-btn{
+    margin-top:10px;
+    padding:7px 12px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    font-size:.85rem;
+    font-weight:bold;
+}
+
+.copy-btn{
+    background:#00f0ff22;
+    color:var(--cyan);
+}
+
+.action-btn{
+    background:#ff007f22;
+    color:#ff8bc7;
+}
+
+.ai-generated-image{
+    width:100%;
+    margin-top:12px;
+    border-radius:14px;
+    border:2px solid var(--cyan);
+    cursor:pointer;
+}
+
+.top-actions{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+    flex-wrap:wrap;
+}
+
+.top-actions button{
+    flex:1;
+}
+
+.side-panel p{
+    background:#ffffff08;
+    padding:12px;
+    border-radius:12px;
+    margin-bottom:12px;
+    line-height:1.7;
+}
+
+.side-panel b{
+    color:var(--cyan);
+}
+
+::-webkit-scrollbar{
+    width:6px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:var(--cyan);
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- CALCULADORA -->
+<div class="calculator card">
+
+<h2>NEXUS // CALC</h2>
+
+<input type="text" id="display" readonly>
+
+<div class="buttons">
+
+<button onclick="clearDisplay()">C</button>
+<button class="operator" onclick="appendValue('/')">/</button>
+<button class="operator" onclick="appendValue('*')">*</button>
+<button class="operator" onclick="appendValue('-')">-</button>
+
+<button onclick="appendValue('7')">7</button>
+<button onclick="appendValue('8')">8</button>
+<button onclick="appendValue('9')">9</button>
+<button class="operator" onclick="appendValue('+')">+</button>
+
+<button onclick="appendValue('4')">4</button>
+<button onclick="appendValue('5')">5</button>
+<button onclick="appendValue('6')">6</button>
+<button onclick="appendValue('.')">.</button>
+
+<button onclick="appendValue('1')">1</button>
+<button onclick="appendValue('2')">2</button>
+<button onclick="appendValue('3')">3</button>
+<button style="opacity:0">x</button>
+
+<button onclick="appendValue('0')">0</button>
+<button class="equal" onclick="calculate()">=</button>
+
+</div>
+</div>
+
+<!-- CHAT -->
+<div class="chat-box card">
+
+<h2>NEXUS IA // CHAT</h2>
+
+<div class="top-actions">
+<button onclick="newChat()">🆕 Novo Chat</button>
+<button onclick="exportChat()">💾 Exportar</button>
+<button onclick="importChat()">📂 Importar</button>
+</div>
+
+<div id="chatMessages"></div>
+
+<div class="chat-input">
+<input type="text" id="userInput" placeholder="Digite uma mensagem...">
+<button onclick="sendMessage()">Enviar</button>
+</div>
+
+</div>
+
+<!-- DASHBOARD -->
+<div class="side-panel card">
+
+<h2>DASHBOARD</h2>
+
+<p>
+<b>📅 TEMPO REAL</b><br>
+que horas sao?<br>
+qual a data de hoje?<br>
+que dia / mes / ano e hoje?
+</p>
+
+<p>
+<b>🎨 IMAGEM IA</b><br>
+crie a imagem de um dragão cyberpunk
+</p>
+
+<p>
+<b>🌐 INTERNET</b><br>
+pesquise na internet inteligência artificial
+</p>
+
+<p>
+<b>📝 TEXTO</b><br>
+crie um texto sobre tecnologia
+</p>
+
+<p>
+<b>⚡ UTILITÁRIOS</b><br>
+gerar senha<br>
+gerar cor
+</p>
+
+<p>
+<b>💬 CONVERSA</b><br>
+oi<br>
+piada<br>
+tchau
+</p>
+
+<p>
+<b>💾 SISTEMA</b><br>
+novo chat<br>
+exportar conversa<br>
+importar conversa
+</p>
+
+</div>
+
+</div>
+
+<script>
+const display = document.getElementById("display");
+const chatMessages = document.getElementById("chatMessages");
+
+/* =========================
+CALCULADORA
+========================= */
+
+function appendValue(v){
+    display.value += v;
+}
+
+function clearDisplay(){
+    display.value = "";
+}
+
+function calculate(){
+    try{
+        display.value = eval(display.value);
+    }catch{
+        display.value = "Erro";
+    }
+}
+
+/* =========================
+SAVE LOCAL STORAGE
+========================= */
+
+function saveChat(){
+    localStorage.setItem(
+        "nexus_chat_history",
+        chatMessages.innerHTML
+    );
+}
+
+function loadChat(){
+    const saved = localStorage.getItem("nexus_chat_history");
+
+    if(saved){
+        chatMessages.innerHTML = saved;
+    }else{
+        addMessage(`
+        🤖 <b>NEXUS IA Ultimate v14.1 Online</b><br><br>
+        ✔ Sistema de memória ativado<br>
+        ✔ Save automático ativado<br>
+        ✔ Módulo de Tempo Operacional ativado<br>
+        ✔ Novo chat disponível
+        `,"bot");
+    }
+}
+
+function newChat(){
+
+    if(confirm("Deseja iniciar um novo chat?")){
+        chatMessages.innerHTML = "";
+
+        addMessage(`
+        🆕 <b>Novo Chat iniciado.</b><br>
+        Memória anterior limpa localmente.
+        `,"bot");
+
+        saveChat();
+    }
+}
+
+/* =========================
+EXPORTAR CONVERSA
+========================= */
+
+function exportChat(){
+
+    const content = chatMessages.innerHTML;
+
+    const blob = new Blob([content],{
+        type:"text/html"
+    });
+
+    const a = document.createElement("a");
+
+    a.href = URL.createObjectURL(blob);
+
+    a.download = "nexus-chat.html";
+
+    a.click();
+}
+
+/* =========================
+IMPORTAR CONVERSA
+========================= */
+
+function importChat(){
+
+    const input = document.createElement("input");
+
+    input.type = "file";
+
+    input.accept = ".html";
+
+    input.onchange = e=>{
+
+        const file = e.target.files[0];
+
+        const reader = new FileReader();
+
+        reader.onload = function(event){
+
+            chatMessages.innerHTML = event.target.result;
+
+            saveChat();
+
+            alert("✅ Conversa importada.");
+        }
+
+        reader.readAsText(file);
+    }
+
+    input.click();
+}
+
+/* =========================
+MESSAGES
+========================= */
+
+function addMessage(text,sender){
+
+    const msg = document.createElement("div");
+
+    msg.classList.add("message",sender);
+
+    msg.innerHTML = text;
+
+    /* BOTÃO COPIAR TEXTO */
+
+    const copyBtn = document.createElement("button");
+
+    copyBtn.className = "copy-btn";
+
+    copyBtn.innerText = "📋 Copiar";
+
+    copyBtn.onclick = async()=>{
+
+        const temp = document.createElement("div");
+
+        temp.innerHTML = text;
+
+        const clean = temp.innerText;
+
+        await navigator.clipboard.writeText(clean);
+
+        copyBtn.innerText = "✅ Copiado";
+
+        setTimeout(()=>{
+            copyBtn.innerText = "📋 Copiar";
+        },2000);
+    }
+
+    msg.appendChild(copyBtn);
+
+    chatMessages.appendChild(msg);
+
+    chatMessages.scrollTop =
+    chatMessages.scrollHeight;
+
+    saveChat();
+}
+
+/* =========================
+WEB SEARCH
+========================= */
+
+async function fetchWebData(query){
+
+    try{
+
+        const url =
+        `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1`;
+
+        const response = await fetch(url);
+
+        const data = await response.json();
+
+        if(data.AbstractText)
+            return data.AbstractText;
+
+        return "Nenhuma informação encontrada.";
+
+    }catch{
+
+        return "Erro na pesquisa.";
+    }
+}
+
+/* =========================
+UTILS
+========================= */
+
+function normalizeText(text){
+
+    return text
+    .toLowerCase()
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"");
+}
+
+function getRandom(arr){
+
+    return arr[
+        Math.floor(Math.random()*arr.length)
+    ];
+}
+
+/* =========================
+SEND MESSAGE
+========================= */
+
+async function sendMessage(){
+
+    const input =
+    document.getElementById("userInput");
+
+    const originalText =
+    input.value.trim();
+
+    const text =
+    normalizeText(originalText);
+
+    if(text === "") return;
+
+    addMessage(originalText,"user");
+
+    input.value = "";
+
+    let response = "";
+
+    /* SISTEMA DE DATA E HORA EM TEMPO REAL */
+    const dataAtual = new Date();
+    const horas = String(dataAtual.getHours()).padStart(2, '0');
+    const minutos = String(dataAtual.getMinutes()).padStart(2, '0');
+    const dia = String(dataAtual.getDate()).padStart(2, '0');
+    const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+    const mesNome = meses[dataAtual.getMonth()];
+    const mesNumero = String(dataAtual.getMonth() + 1).padStart(2, '0');
+    const ano = dataAtual.getFullYear();
+
+    if(text.includes("que horas") || text === "horario" || text === "hora"){
+        response = `🕒 <b>Horário Operacional:</b> Agora são exatamente <b>${horas}:${minutos}</b>.`;
+    }
+    else if(text.includes("que dia") || text === "dia" || text.includes("data de hoje") || text.includes("data atual")){
+        response = `📅 <b>Data Atual:</b> Hoje é dia <b>${dia}</b> de <b>${mesNome}</b> de <b>${ano}</b> (${dia}/${mesNumero}/${ano}).`;
+    }
+    else if(text === "mes" || text.includes("qual o mes") || text.includes("que mes")){
+        response = `📆 <b>Calendário:</b> Estamos no mês de <b>${mesNome}</b> (Mês ${mesNumero}).`;
+    }
+    else if(text === "ano" || text.includes("qual o ano") || text.includes("que ano")){
+        response = `🚀 <b>Cronômetro Temporal:</b> Estamos no ano de <b>${ano}</b>.`;
+    }
+
+    /* IMAGEM IA */
+
+    else if(text.startsWith("crie a imagem de ")){
+
+        const prompt =
+        originalText.replace(/crie a imagem de/i,"").trim();
+
+        addMessage(
+            "🎨 Renderizando imagem IA...",
+            "bot"
+        );
+
+        const seed =
+        Math.floor(Math.random()*999999);
+
+        const imageUrl =
+        `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?seed=${seed}`;
+
+        setTimeout(()=>{
+
+            const bots =
+            document.querySelectorAll(".bot");
+
+            bots[bots.length-1].remove();
+
+            response = `
+            ✨ <b>Arte Gerada</b><br><br>
+
+            🎨 ${prompt}<br><br>
+
+            <img src="${imageUrl}"
+            class="ai-generated-image"
+            crossorigin="anonymous">
+
+            <br>
+
+            <a href="${imageUrl}"
+            target="_blank"
+            download="nexus-art.png">
+
+            <button class="action-btn">
+            ⬇️ Baixar
+            </button>
+
+            </a>
+            `;
+
+            addMessage(response,"bot");
+
+        },2000);
+
+        return;
+    }
+
+    /* PESQUISA */
+
+    else if(text.startsWith("pesquise na internet ")){
+
+        const busca =
+        originalText.replace(
+        /pesquise na internet/i,
+        ""
+        );
+
+        addMessage(
+        "📡 Pesquisando...",
+        "bot"
+        );
+
+        const resultado =
+        await fetchWebData(busca);
+
+        document.querySelectorAll(".bot")
+        [
+            document.querySelectorAll(".bot").length-1
+        ].remove();
+
+        response =
+        `🔍 <b>Resultado:</b><br><br>${resultado}`;
+
+        addMessage(response,"bot");
+
+        return;
+    }
+
+    /* TEXTO */
+
+    else if(text.startsWith("crie um texto sobre ")){
+
+        const tema =
+        originalText.replace(
+        /crie um texto sobre/i,
+        ""
+        );
+
+        response =
+        `
+        📝 <b>Texto:</b><br><br>
+
+        O tema <b>${tema}</b>
+        representa um importante avanço
+        tecnológico e social. Sua evolução
+        vem transformando diversas áreas,
+        trazendo inovação e novas possibilidades
+        para o futuro.
+
+        <br><br>
+
+        ✨ Gerado pela Nexus IA.
+        `;
+
+        addMessage(response,"bot");
+
+        return;
+    }
+
+    /* CONVERSAS */
+
+    else if(text === "oi"){
+
+        response =
+        getRandom([
+            "👋 Olá usuário.",
+            "🤖 Nexus online.",
+            "🚀 Sistema operacional ativo."
+        ]);
+    }
+
+    else if(text.includes("piada")){
+
+        response =
+        getRandom([
+            "😂 O HTML chamou o CSS para sair porque queria estilo.",
+            "🤣 O JavaScript não dorme porque vive em loop.",
+            "💻 O programador foi preso porque executou código."
+        ]);
+    }
+
+    else if(text.includes("gerar senha")){
+
+        const chars =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#";
+
+        let senha = "";
+
+        for(let i=0;i<14;i++){
+
+            senha += chars.charAt(
+            Math.floor(Math.random()*chars.length)
+            );
+        }
+
+        response =
+        `🔐 <b>Senha:</b><br><code>${senha}</code>`;
+    }
+
+    else if(text.includes("gerar cor")){
+
+        const col =
+        "#" +
+        Math.floor(Math.random()*16777215)
+        .toString(16)
+        .padStart(6,"0");
+
+        response =
+        `
+        🎨 <b>Cor:</b><br>
+
+        <code>${col}</code>
+
+        <div style="
+        width:40px;
+        height:40px;
+        border-radius:8px;
+        margin-top:10px;
+        background:${col};
+        border:1px solid white;
+        "></div>
+        `;
+    }
+
+    else if(text.includes("tchau")){
+
+        response =
+        "👋 Até logo humano.";
+    }
+
+    else{
+
+        response =
+        "🤖 Comando não encontrado.";
+    }
+
+    setTimeout(()=>{
+        addMessage(response,"bot");
+    },300);
+}
+
+/* =========================
+ENTER
+========================= */
+
+document
+.getElementById("userInput")
+.addEventListener("keypress",e=>{
+
+    if(e.key === "Enter")
+        sendMessage();
+});
+
+/* =========================
+COPIAR IMAGEM
+========================= */
+
+document.addEventListener("click",
+async function(e){
+
+    if(
+        e.target.classList.contains(
+        "ai-generated-image"
+        )
+    ){
+
+        try{
+
+            const response =
+            await fetch(e.target.src);
+
+            const blob =
+            await response.blob();
+
+            await navigator.clipboard.write([
+                new ClipboardItem({
+                    [blob.type]: blob
+                })
+            ]);
+
+            alert("🖼️ Imagem copiada!");
+
+        }catch{
+
+            alert("❌ Navegador bloqueou a cópia.");
+        }
+    }
+});
+
+/* =========================
+LOAD
+========================= */
+
+loadChat();
+</script>
+
+</body>
+</html>
